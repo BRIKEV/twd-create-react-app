@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import App from './App';
+import HelloWorld from './HelloWorld';
 
 test('renders the welcome heading', () => {
-  render(<App />);
+  render(<HelloWorld />);
   const heading = screen.getByText(/welcome to twd/i);
   expect(heading).toBeInTheDocument();
 });
