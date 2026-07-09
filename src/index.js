@@ -4,6 +4,30 @@ import './index.css';
 import App from './App';
 import reportWebVitals from './reportWebVitals';
 
+// src/index.tsx (or your main entry file)
+if (process.env.NODE_ENV === "development") {
+  // Use Webpack's context feature to load all test files
+  const context = require.context("./", true, /\.twd\.test\.ts$/);
+  
+  // Build a Vite-like object of async importers
+  const testModules = {};
+  context.keys().forEach((key) => {
+    testModules[key] = async () => {
+      // Webpack requires modules synchronously, so wrap in Promise.resolve
+      return Promise.resolve(context(key));
+    };
+  });
+  
+  const { initTWD } = await import('twd-js/bundled');
+  
+  initTWD(testModules, {
+    open: true,
+    search: true,
+    serviceWorker: true,
+    serviceWorkerUrl: '/mock-sw.js',
+  });
+}
+
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
