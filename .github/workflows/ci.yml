@@ -23,9 +23,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Start CRA dev server
+      - name: Start CRA dev server (instrumented)
         run: |
-          nohup npm run dev > cra.log 2>&1 &
+          nohup npm run start:coverage > cra.log 2>&1 &
           npx wait-on http://localhost:3000
         env:
           CI: true
@@ -35,3 +35,6 @@ jobs:
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:
           contract-report: 'true'
+
+      - name: Report coverage
+        run: npx nyc report --reporter=text
