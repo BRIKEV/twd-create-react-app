@@ -1,70 +1,67 @@
-# Getting Started with Create React App
+# TWD + Create React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Example of using [TWD (Test While Developing)](https://brikev.github.io/twd/) in a **Create React App** project. CRA uses Webpack instead of Vite, so TWD is initialized manually with `initTWD` from `twd-js/bundled` and test files are discovered with Webpack's `require.context` — no Vite plugin involved.
 
-## Available Scripts
+## What's inside
 
-In the project directory, you can run:
+- **Create React App 5** (Webpack, JavaScript)
+- **[react-router v7](https://reactrouter.com/)** with route [loaders and actions](https://reactrouter.com/start/data/route-object) (`src/pages/TodoList/loader.js`, `action.js`)
+- **[twd-js](https://www.npmjs.com/package/twd-js)** in-browser tests in `src/twd-tests/` (written in TypeScript — CRA's Babel strips the types, no `typescript` package needed)
+- **json-server** mock API on port 3001 (`data/`), proxied via the CRA `proxy` field
+- **CI** with [twd-cli](https://www.npmjs.com/package/twd-cli) running the tests headlessly plus OpenAPI **contract validation** of the request mocks (`contracts/todos-3.0.json`, configured in `twd.config.json`)
 
-### `npm start`
+## How TWD is wired into CRA
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+1. The mock service worker lives in `public/mock-sw.js` (installed with `npx twd-js init public`).
+2. `src/index.js` loads all `*.twd.test.ts` files in development and boots the sidebar:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```js
+if (process.env.NODE_ENV === "development") {
+  const context = require.context("./", true, /\.twd\.test\.ts$/);
 
-### `npm test`
+  const testModules = {};
+  context.keys().forEach((key) => {
+    testModules[key] = async () => Promise.resolve(context(key));
+  });
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+  const { initTWD } = await import('twd-js/bundled');
 
-### `npm run build`
+  initTWD(testModules, {
+    open: true,
+    search: true,
+    serviceWorker: true,
+    serviceWorkerUrl: '/mock-sw.js',
+  });
+}
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Open the app in dev mode and the TWD sidebar appears with the test suites ready to run.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+See the full guide: [TWD Framework Integration — Create React App](https://brikev.github.io/twd/frameworks#create-react-app-cra).
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Scripts
 
-### `npm run eject`
+| Script | What it does |
+|--------|--------------|
+| `npm run serve:dev` | json-server (port 3001) + CRA dev server (port 3000) in parallel |
+| `npm run dev` / `npm start` | CRA dev server only (TWD sidebar appears in-browser) |
+| `npm run serve` | json-server only |
+| `npm test` | Jest unit tests (TWD browser tests are excluded via `--testPathIgnorePatterns`) |
+| `npm run build` | Production build |
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Running the TWD tests
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+**In the browser:** `npm run serve:dev`, open http://localhost:3000, and run the suites from the sidebar. API calls are intercepted by the mock service worker; anything unmocked falls through to json-server.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**Headless (what CI does):** with the dev server running:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```bash
+npx twd-cli run
+```
 
-## Learn More
+`twd.config.json` points twd-cli at http://localhost:3000 and validates every request mock against the OpenAPI spec in `contracts/todos-3.0.json`, writing a report to `.twd/contract-report.md`. The GitHub Actions workflow (`.github/workflows/ci.yml`) does exactly this on every push/PR to `main` and posts the contract report on PRs.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## CRA-specific gotchas
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **Jest picks up TWD tests.** CRA's Jest matches `*.twd.test.ts`, but those tests only run in the browser — the `test` script excludes them with `--testPathIgnorePatterns=src/twd-tests`.
+- **ESLint flags chai-style assertions.** CRA's `react-app/jest` preset reports `jest/valid-expect` errors for TWD's `expect(...).to.deep.equal(...)` and breaks dev-server compilation. This project relaxes those rules for TWD test files via `eslintConfig.overrides` in `package.json` — see the [CRA guide](https://brikev.github.io/twd/frameworks#create-react-app-cra) for the exact snippet.
