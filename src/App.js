@@ -1,23 +1,34 @@
-import logo from './logo.svg';
+import { useEffect, useState } from 'react';
+import HelloWorld from './pages/HelloWorld';
+import TodoList from './pages/TodoList';
 import './App.css';
 
 function App() {
+  const [path, setPath] = useState(window.location.pathname);
+
+  useEffect(() => {
+    const handlePopState = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = (event, to) => {
+    event.preventDefault();
+    window.history.pushState({}, '', to);
+    setPath(to);
+  };
+
   return (
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
+      <nav className="App-nav">
+        <a href="/" onClick={(event) => navigate(event, '/')}>
+          Home
         </a>
-      </header>
+        <a href="/todos" onClick={(event) => navigate(event, '/todos')}>
+          Todos
+        </a>
+      </nav>
+      {path === '/todos' ? <TodoList /> : <HelloWorld />}
     </div>
   );
 }
