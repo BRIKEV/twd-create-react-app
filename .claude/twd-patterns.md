@@ -14,11 +14,11 @@
 
 Test files are discovered with webpack's `require.context("./", true, /\.twd\.test\.ts$/)`
 in `src/index.js` — new tests must use the `.twd.test.ts` suffix to be picked up.
-Coverage: CI starts `npm run start:coverage` (`@cypress/instrument-cra`) and reads it with `npx nyc report`.
+Coverage: twd-cli starts `npm run start:coverage` (`@cypress/instrument-cra`) via `webServer` and reads it with `npx nyc report`. json-server still has to be started separately (`npm run serve`).
 
 ### Runner Commands
 
-twd-cli drives its own headless browser — only the dev server has to be up (`npm run serve:dev`).
+twd-cli drives its own headless browser and starts the CRA server from `twd.config.json` `webServer`. json-server still has to be up (`npm run serve`).
 
 ```bash
 # Run all tests

@@ -56,25 +56,26 @@ See the full guide: [TWD Framework Integration — Create React App](https://bri
 
 **In the browser:** `npm run serve:dev`, open http://localhost:3000, and run the suites from the sidebar. API calls are intercepted by the mock service worker; anything unmocked falls through to json-server.
 
-**Headless (what CI does):** with the dev server running:
+**Headless (what CI does):** start json-server, then let twd-cli start the CRA server from `webServer` in `twd.config.json`:
 
 ```bash
+npm run serve
 npx twd-cli run
 ```
 
-`twd.config.json` points twd-cli at http://localhost:3000 and validates every request mock against the OpenAPI spec in `contracts/todos-3.0.json`, writing a report to `.twd/contract-report.md`. The GitHub Actions workflow (`.github/workflows/ci.yml`) does exactly this on every push/PR to `main` and posts the contract report on PRs.
+`twd.config.json` points twd-cli at http://localhost:3000, starts `npm run start:coverage` when that URL is free, and validates every request mock against the OpenAPI spec in `contracts/todos-3.0.json`, writing a report to `.twd/contract-report.md`. The GitHub Actions workflow (`.github/workflows/ci.yml`) does exactly this on every push/PR to `main` and posts the contract report on PRs.
 
 ## Code coverage
 
 The [TWD coverage guide](https://twd.dev/coverage) uses `vite-plugin-istanbul`, which doesn't apply to CRA — but twd-cli itself is bundler-agnostic: it just reads the standard istanbul `window.__coverage__` global at the end of a run. So the only CRA-specific piece is instrumentation, handled by [`@cypress/instrument-cra`](https://github.com/cypress-io/instrument-cra), which injects `babel-plugin-istanbul` into CRA's webpack config without ejecting (dev server only, via the `-r` require hook in `start:coverage`).
 
 ```bash
-npm run serve:coverage   # instrumented dev server + json-server
-npx twd-cli run          # runs the suite, writes .nyc_output/out.json
+npm run serve            # json-server on port 3001
+npx twd-cli run          # starts the instrumented CRA server, runs the suite, writes .nyc_output/out.json
 npm run coverage:report  # text summary + browsable HTML in coverage/
 ```
 
-Regular `npm run dev` stays uninstrumented. CI starts the instrumented server and prints the coverage table after the test step.
+Regular `npm run dev` stays uninstrumented. CI starts json-server, twd-cli starts the instrumented server via `webServer`, and the workflow prints the coverage table after the test step.
 
 ## CRA-specific gotchas
 

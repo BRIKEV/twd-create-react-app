@@ -32,18 +32,13 @@ jobs:
           nohup npm run serve > json-server.log 2>&1 &
           npx wait-on http://localhost:3001/api/todos
 
-      - name: Start CRA dev server (instrumented)
-        run: |
-          nohup npm run start:coverage > cra.log 2>&1 &
-          npx wait-on http://localhost:3000
-        env:
-          CI: true
-          BROWSER: none
-
       - name: Run TWD tests
         uses: BRIKEV/twd-cli/.github/actions/run@main
         with:
           contract-report: 'true'
+        env:
+          CI: true
+          BROWSER: none
 
       - name: Report coverage
         run: npx nyc report --reporter=text
