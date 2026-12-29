@@ -88,6 +88,59 @@
           }
         }
       }
+    },
+    "/settings": {
+      "get": {
+        "operationId": "getSettings",
+        "responses": {
+          "200": {
+            "description": "The settings of the user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateSettings",
+        "description": "Replaces the sections in the body and keeps the others.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "All the settings after the update",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The settings were not saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -133,6 +186,129 @@
           "date": {
             "type": "string",
             "format": "date"
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "required": [
+          "profile",
+          "notifications",
+          "preferences"
+        ],
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/Notifications"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          }
+        }
+      },
+      "SettingsChanges": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/Profile"
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/Notifications"
+          },
+          "preferences": {
+            "$ref": "#/components/schemas/Preferences"
+          }
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "bio"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 120
+          }
+        }
+      },
+      "Notifications": {
+        "type": "object",
+        "required": [
+          "mentions",
+          "productNews",
+          "weeklyDigest",
+          "digestDay"
+        ],
+        "properties": {
+          "mentions": {
+            "type": "boolean"
+          },
+          "productNews": {
+            "type": "boolean"
+          },
+          "weeklyDigest": {
+            "type": "boolean"
+          },
+          "digestDay": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "friday",
+              "sunday"
+            ]
+          }
+        }
+      },
+      "Preferences": {
+        "type": "object",
+        "required": [
+          "language",
+          "weekStart",
+          "compactLists"
+        ],
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "fr"
+            ]
+          },
+          "weekStart": {
+            "type": "string",
+            "enum": [
+              "monday",
+              "sunday"
+            ]
+          },
+          "compactLists": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
           }
         }
       }

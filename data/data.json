@@ -12,5 +12,23 @@
       "description": "Create a todo list application to demonstrate TWD features",
       "date": "2024-12-25"
     }
-  ]
+  ],
+  "settings": {
+    "profile": {
+      "name": "Ada Lovelace",
+      "email": "ada@example.com",
+      "bio": "I write programs for machines that do not exist yet."
+    },
+    "notifications": {
+      "mentions": true,
+      "productNews": false,
+      "weeklyDigest": false,
+      "digestDay": "monday"
+    },
+    "preferences": {
+      "language": "en",
+      "weekStart": "monday",
+      "compactLists": false
+    }
+  }
 }

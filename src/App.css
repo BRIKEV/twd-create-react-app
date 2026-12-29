@@ -73,6 +73,21 @@ body {
   font-weight: 600;
 }
 
+@media (max-width: 26rem) {
+  .site-header-inner {
+    gap: 0.5rem;
+    padding: 0 0.75rem;
+  }
+
+  .site-nav {
+    gap: 0;
+  }
+
+  .site-nav a {
+    padding: 0.375rem 0.625rem;
+  }
+}
+
 /* The delay keeps it away from fast navigations. */
 .progress {
   position: absolute;

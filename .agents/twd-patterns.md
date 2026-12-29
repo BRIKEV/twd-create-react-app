@@ -55,6 +55,7 @@ import { describe, it, beforeEach, afterEach } from "twd-js/runner";
 ```typescript
 await twd.visit("/");
 await twd.visit("/todos");
+await twd.visit("/settings");
 ```
 
 `twd.visit()` goes through React Router and mounts the page again, even on the same path, so no state reset is needed between tests.
@@ -74,6 +75,10 @@ afterEach(() => {
   twd.clearRequestMockRules();
 });
 ```
+
+## Settings Tabs
+
+The three panels of `/settings` are always mounted and the closed ones are `hidden`. Role queries ignore them, so open the tab first. `getByLabelText` finds their fields anyway. A tab with unsaved changes has "(edited)" in its accessible name, so match tabs with a regular expression: `{ name: /Profile/ }`.
 
 ## API Service Types
 

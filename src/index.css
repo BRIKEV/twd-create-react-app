@@ -15,6 +15,7 @@
   --danger: #c1554d;
   --danger-text: #712d28;
   --danger-wash: #faf1f0;
+  --warning: #c76a15;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -33,6 +34,7 @@
     --danger: #d07d77;
     --danger-text: #f2dbd9;
     --danger-wash: rgb(193 85 77 / 0.18);
+    --warning: #fabd62;
   }
 }
 
