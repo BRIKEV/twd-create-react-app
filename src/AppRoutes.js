@@ -1,6 +1,9 @@
 import { createBrowserRouter, Link, NavLink, Outlet, useNavigation } from 'react-router';
 import LoadError from './components/LoadError';
 import HelloWorld from './pages/HelloWorld/HelloWorld';
+import Settings from './pages/Settings/Settings';
+import { settingsAction } from './pages/Settings/action';
+import { loadSettings } from './pages/Settings/loader';
 import TodoList from './pages/TodoList/TodoList';
 import { loadTodos } from './pages/TodoList/loader';
 import { todoActions } from './pages/TodoList/action';
@@ -24,6 +27,7 @@ function Layout() {
               Home
             </NavLink>
             <NavLink to="/todos">Todos</NavLink>
+            <NavLink to="/settings">Settings</NavLink>
           </nav>
         </div>
         {navigation.state === 'loading' && (
@@ -52,6 +56,13 @@ const AppRoutes = createBrowserRouter([
         action: todoActions,
         Component: TodoList,
         errorElement: <LoadError title="Todo List" message="The todos could not be loaded." />,
+      },
+      {
+        path: '/settings',
+        loader: loadSettings,
+        action: settingsAction,
+        Component: Settings,
+        errorElement: <LoadError title="Settings" message="Your settings could not be loaded." />,
       },
       {
         path: '*',
