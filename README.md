@@ -1,10 +1,10 @@
 # TWD + Create React App: a mini tutorial
 
-A small todo app built with [Create React App](https://create-react-app.dev/) (Webpack, React 19 and React Router 7) and tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time.
+A small app with todos and a settings page, built with [Create React App](https://create-react-app.dev/) (Webpack, React 19 and React Router 7) and tested with [TWD (Test While Developing)](https://twd.dev/). Use it to see what TWD gives you, one step at a time.
 
 Create React App is deprecated, and new projects should start with something else. This repo is for the app you already have: TWD works in it as it is, with no eject and no migration.
 
-![TWD sidebar on the left of a Create React App todo page: a test types a title, a description and a date, the new todo shows up as a card, and then all the tests pass](docs/twd-sidebar.gif)
+![TWD sidebar next to the settings page of a Create React App project: a test edits the name in one tab and the weekly digest in another, saves both, and then all the tests pass](docs/twd-sidebar.gif)
 
 Those are real tests, clicking through the real app in the browser. No backend is running: TWD mocks every request.
 
@@ -124,6 +124,23 @@ This app loads and changes its data with React Router loaders and actions, and t
 - **`twd.waitFor` is for things that disappear.** A deleted todo is still on the page until that second request ends, so a check with `queryBy*` or `twd.notExists` can run too early.
 - **`twd.visit("/todos")` uses the router.** It creates the page again, even when you are already on it, so forms and component state start clean in every test.
 
+### A form with tabs
+
+[`src/twd-tests/settings.twd.test.ts`](src/twd-tests/settings.twd.test.ts) tests a bigger form. It has three tabs, a bar that says which ones have unsaved changes, and one button to save them all.
+
+![A TWD test records the settings page of a Create React App project: a new name in the Profile tab, a digest on Fridays in the Notifications tab, and a bar that says all changes are saved](docs/settings.gif)
+
+Two ideas from those tests that you can use in your own forms:
+
+- **Check the body of the request.** Only the edited tabs are sent, and `waitForRequest` returns what the app sent:
+
+  ```ts
+  const rule = await twd.waitForRequest("saveSettings");
+  expect(rule.request).to.deep.equal(changes);
+  ```
+
+- **Test the failed save too.** One test mocks a 500, checks that the changes are still in the form, mocks a 200 and presses the button again.
+
 More: [writing tests](https://twd.dev/writing-tests) and [API mocking](https://twd.dev/api-mocking).
 
 ## 3. Run them headlessly
@@ -237,7 +254,7 @@ public/mock-sw.js        # Service worker that answers the mocked requests
 src/
 ├── api/                 # API client
 ├── components/          # Shared components
-├── pages/               # Home and Todos, with their loaders and actions
+├── pages/               # Home, Todos and Settings, with their loaders and actions
 ├── AppRoutes.js         # Header, navigation and routes
 ├── index.js             # Starts TWD in development, then the app
 └── twd-tests/           # TWD tests and their mocks
