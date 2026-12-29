@@ -18,14 +18,17 @@
     "start": "react-scripts start",
     "dev": "react-scripts start",
     "start:coverage": "react-scripts -r @cypress/instrument-cra start",
-    "build": "react-scripts build",
+    "start:ci": "BROWSER=none npm run start:coverage",
+    "build": "react-scripts build && rm -f build/mock-sw.js",
     "test": "react-scripts test --testPathIgnorePatterns=src/twd-tests",
     "eject": "react-scripts eject",
     "serve": "json-server --watch data/data.json --routes data/routes.json --port 3001",
     "serve:dev": "npm-run-all --parallel serve start",
     "serve:coverage": "npm-run-all --parallel serve start:coverage",
-    "coverage:report": "nyc report --reporter=text --reporter=html",
-    "test:ci": "npx twd-cli run"
+    "test:ci": "twd-cli run",
+    "lint": "eslint src --ext .js,.ts",
+    "lint:twd": "twd-lint",
+    "coverage:report": "nyc report --reporter=text --reporter=html"
   },
   "eslintConfig": {
     "extends": [
@@ -68,6 +71,7 @@
     "npm-run-all": "^4.1.5",
     "nyc": "^18.0.0",
     "twd-cli": "1.17.0",
-    "twd-js": "^1.19.0"
+    "twd-js": "1.19.0",
+    "twd-lint": "1.0.1"
   }
 }

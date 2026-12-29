@@ -1,7 +1,7 @@
 {
   "url": "http://localhost:3000",
   "webServer": {
-    "command": "npm run start:coverage"
+    "command": "npm run start:ci"
   },
   "coverage": true,
   "contracts": [
@@ -11,5 +11,13 @@
       "mode": "error",
       "strict": true
     }
-  ]
+  ],
+  "record": {
+    "viewport": {
+      "width": 1280,
+      "height": 1000
+    },
+    "pace": 700,
+    "postRoll": 1500
+  }
 }
