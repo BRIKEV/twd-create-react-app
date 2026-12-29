@@ -1,4 +1,5 @@
-import { createBrowserRouter, Link, Outlet } from 'react-router';
+import { createBrowserRouter, Link, NavLink, Outlet, useNavigation } from 'react-router';
+import LoadError from './components/LoadError';
 import HelloWorld from './pages/HelloWorld/HelloWorld';
 import TodoList from './pages/TodoList/TodoList';
 import { loadTodos } from './pages/TodoList/loader';
@@ -6,20 +7,40 @@ import { todoActions } from './pages/TodoList/action';
 import './App.css';
 
 function Layout() {
+  const navigation = useNavigation();
+
   return (
-    <div className="App">
-      <nav className="App-nav">
-        <Link to="/">Home</Link>
-        <Link to="/todos">Todos</Link>
-      </nav>
-      <Outlet />
-    </div>
+    <>
+      <a className="skip-link" href="#content">
+        Skip to content
+      </a>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link className="brand" to="/">
+            TWD <span>+ CRA</span>
+          </Link>
+          <nav className="site-nav" aria-label="Main">
+            <NavLink to="/" end>
+              Home
+            </NavLink>
+            <NavLink to="/todos">Todos</NavLink>
+          </nav>
+        </div>
+        {navigation.state === 'loading' && (
+          <div className="progress" role="status" aria-label="Loading page" />
+        )}
+      </header>
+      <main id="content" className="page">
+        <Outlet />
+      </main>
+    </>
   );
 }
 
 const AppRoutes = createBrowserRouter([
   {
     Component: Layout,
+    HydrateFallback: () => <p className="page">Loading…</p>,
     children: [
       {
         path: '/',
@@ -30,10 +51,11 @@ const AppRoutes = createBrowserRouter([
         loader: loadTodos,
         action: todoActions,
         Component: TodoList,
+        errorElement: <LoadError title="Todo List" message="The todos could not be loaded." />,
       },
       {
         path: '*',
-        element: <div>Not Found</div>,
+        element: <h1>Page not found</h1>,
       },
     ],
   },

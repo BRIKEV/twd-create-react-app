@@ -13,10 +13,20 @@ function TodoItem({ todo }) {
       </div>
       <deleteFetcher.Form method="DELETE" action="/todos">
         <input type="hidden" name="id" value={todo.id} />
-        <button type="submit" disabled={isDeleting}>
+        <button
+          type="submit"
+          className="button button-secondary button-small"
+          aria-label={`Delete ${todo.title}`}
+          disabled={isDeleting}
+        >
           Delete
         </button>
       </deleteFetcher.Form>
+      {deleteFetcher.data?.error && (
+        <p className="error-message" role="alert">
+          {deleteFetcher.data.error}
+        </p>
+      )}
     </li>
   );
 }

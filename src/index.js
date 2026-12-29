@@ -5,11 +5,11 @@ import './index.css';
 import AppRoutes from './AppRoutes';
 import reportWebVitals from './reportWebVitals';
 
-// src/index.tsx (or your main entry file)
+// TWD only runs in the dev server: the production build removes this block.
 if (process.env.NODE_ENV === "development") {
-  // Use Webpack's context feature to load all test files
+  // Webpack's require.context finds every test file
   const context = require.context("./", true, /\.twd\.test\.ts$/);
-  
+
   // Build a Vite-like object of async importers
   const testModules = {};
   context.keys().forEach((key) => {
@@ -18,14 +18,12 @@ if (process.env.NODE_ENV === "development") {
       return Promise.resolve(context(key));
     };
   });
-  
+
   const { initTWD } = await import('twd-js/bundled');
-  
+
   initTWD(testModules, {
-    open: true,
-    search: true,
-    serviceWorker: true,
-    serviceWorkerUrl: '/mock-sw.js',
+    search: true, // filter box
+    pace: true, // speed selector
   });
 }
 

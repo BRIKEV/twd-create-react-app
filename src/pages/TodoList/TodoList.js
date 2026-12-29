@@ -1,64 +1,47 @@
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFetcher, useLoaderData } from 'react-router';
 import TodoItem from './TodoItem';
 
 function TodoList() {
   const { todos } = useLoaderData();
   const fetcher = useFetcher();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [date, setDate] = useState('');
+  const formRef = useRef(null);
 
-  const isSubmitting = fetcher.state !== 'idle';
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    fetcher.submit({ title, description, date }, { method: 'POST', action: '/todos' });
-    setTitle('');
-    setDescription('');
-    setDate('');
-  };
+  // Clear the form only when the API accepted the todo, so a failed request
+  // never throws away what was typed.
+  useEffect(() => {
+    if (fetcher.data?.ok) {
+      formRef.current?.reset();
+    }
+  }, [fetcher.data]);
 
   return (
-    <main className="page">
+    <>
       <h1>Todo List</h1>
+      <p className="page-intro">Loaded, created and deleted with React Router loaders and actions.</p>
 
-      <form className="todo-form" method="POST" action="/todos" onSubmit={handleSubmit}>
+      <fetcher.Form ref={formRef} className="panel" method="POST" action="/todos">
         <div className="form-field">
           <label htmlFor="title">Title</label>
-          <input
-            id="title"
-            name="title"
-            type="text"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
+          <input id="title" name="title" type="text" required />
         </div>
         <div className="form-field">
           <label htmlFor="description">Description</label>
-          <input
-            id="description"
-            name="description"
-            type="text"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-          />
+          <input id="description" name="description" type="text" required />
         </div>
         <div className="form-field">
           <label htmlFor="date">Date</label>
-          <input
-            id="date"
-            name="date"
-            type="text"
-            placeholder="YYYY-MM-DD"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
+          <input id="date" name="date" type="date" required />
         </div>
-        <button type="submit" disabled={isSubmitting}>
+        {fetcher.data?.error && (
+          <p className="error-message" role="alert">
+            {fetcher.data.error}
+          </p>
+        )}
+        <button type="submit" className="button" disabled={fetcher.state !== 'idle'}>
           Create Todo
         </button>
-      </form>
+      </fetcher.Form>
 
       {todos.length === 0 ? (
         <p className="empty-state">No todos yet. Create one above!</p>
@@ -69,7 +52,7 @@ function TodoList() {
           ))}
         </ul>
       )}
-    </main>
+    </>
   );
 }
 
