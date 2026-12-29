@@ -24,7 +24,8 @@ function Settings() {
   const [dismissed, setDismissed] = useState(null);
 
   const saving = fetcher.state !== 'idle';
-  const result = fetcher.data === dismissed ? null : fetcher.data;
+  // The answer arrives before the loader has run again: wait for both.
+  const result = saving || fetcher.data === dismissed ? null : fetcher.data;
   const changed = getChangedSections(settings, draft);
   const errors = validateProfile(draft.profile);
   const visibleErrors = Object.fromEntries(

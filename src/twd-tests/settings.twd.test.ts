@@ -19,8 +19,8 @@ const mockSave = (response: unknown, status = 200) =>
   });
 
 const openTab = (name: RegExp) => userEvent.click(screenDom.getByRole("tab", { name }));
-const saveChanges = () =>
-  userEvent.click(screenDom.getByRole("button", { name: "Save changes" }));
+const saveChanges = async () =>
+  userEvent.click(await screenDom.findByRole("button", { name: "Save changes" }));
 
 describe("Settings Page", () => {
   beforeEach(() => {
